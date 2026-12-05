@@ -6,9 +6,48 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Get OIDC token
+      - name: Get OIDC token and submit
+        env:
+          ORDER_TOKEN: ${{ secrets.LOOKUPD_ORDER_TOKEN }}
         run: |
           TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://lookupd.com/v1/registrations/aa697ab9-4473-48cd-b3a0-4986c7084fb7" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
           echo "LEN=$(printf %s "$TOKEN" | wc -c)"
-          printf %s "$TOKEN" | cut -d. -f2 | python3 -c "import sys,base64,json; s=sys.stdin.read().strip(); s+='='*(-len(s)%4); p=json.loads(base64.urlsafe_b64decode(s)); print('AUD',p.get('aud')); print('EXP',p.get('exp')); print('REPO',p.get('repository'))"
-          printf %s "$TOKEN" | sed 's/.\{8\}/& /g' | fold -w 72 | cat -n
+          export OIDC_TOKEN="$TOKEN"
+          python3 <<'PY'
+          import os,urllib.request,urllib.parse,urllib.error,http.cookiejar,re,html
+          oid=os.environ['ORDER_TOKEN']; tok=os.environ['OIDC_TOKEN']
+          cj=http.cookiejar.CookieJar(); op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          op.addheaders=[('User-Agent','Mozilla/5.0')]
+          base='https://lookupd.com/register/order/aa697ab9-4473-48cd-b3a0-4986c7084fb7'
+          page=op.open(base+'?token='+oid).read().decode('utf-8','ignore')
+          field=None; action=None; data={}
+          for m in re.finditer(r'<form([^>]*)>(.*?)</form>',page,re.S|re.I):
+              attrs,body=m.group(1),m.group(2)
+              cand=None; hidden={}
+              for inp in re.finditer(r'<input([^>]*)>',body,re.I):
+                  a=inp.group(1)
+                  nm=re.search(r'name="([^"]*)"',a); vl=re.search(r'value="([^"]*)"',a); tp=re.search(r'type="([^"]*)"',a)
+                  if not nm: continue
+                  name=nm.group(1); val=html.unescape(vl.group(1)) if vl else ''; typ=tp.group(1).lower() if tp else ''
+                  if typ=='hidden': hidden[name]=val
+                  if 'oidc' in name.lower() or name.lower() in ('token','id_token','jwt','proof'): cand=name
+              if cand:
+                  field=cand; data=dict(hidden)
+                  am=re.search(r'action="([^"]*)"',attrs); action=html.unescape(am.group(1)) if am else base+'/verify'
+                  break
+          print('FIELD',field)
+          print('ACTION',action)
+          print('HIDDEN_KEYS',sorted(data.keys()))
+          data[field]=tok
+          url=urllib.parse.urljoin(base+'/',action)
+          print('POST_URL',url)
+          req=urllib.request.Request(url,data=urllib.parse.urlencode(data).encode(),headers={'Content-Type':'application/x-www-form-urlencoded','Referer':base+'?token='+oid})
+          try:
+              resp=op.open(req).read().decode('utf-8','ignore')
+          except urllib.error.HTTPError as e:
+              resp=e.read().decode('utf-8','ignore'); print('HTTP',e.code)
+          text=re.sub(r'<script.*?</script>',' ',resp,flags=re.S|re.I)
+          text=re.sub(r'<[^>]+>',' ',text); text=re.sub(r'\s+',' ',text)
+          print('PENDING' if 'pending_verification' in resp else 'NO_PENDING')
+          print(text[:3000])
+          PY
