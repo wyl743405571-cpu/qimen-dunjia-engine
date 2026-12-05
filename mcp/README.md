@@ -8,19 +8,19 @@ Cursor, and any MCP client.
 The live site runs a streamable-HTTP MCP server with the full tool set:
 
 ```
-https://qimenseek.aicreditsapi.com/mcp
+https://qimenseek.com/mcp
 ```
 
 - Protocol: MCP `2025-06-18` (JSON-RPC 2.0, stateless streamable HTTP)
 - Tools: `qimen_pan` (chart + rule-based reading), `bazi_chart` (Four Pillars,
   ten gods, strength evidence chain, useful gods, luck pillars — zh/en)
 - Free, no auth, rate limit 60 requests/hour/IP, zero LLM calls
-- Docs with curl examples: <https://qimenseek.aicreditsapi.com/mcp.html>
+- Docs with curl examples: <https://qimenseek.com/mcp.html>
 
 Quick check:
 
 ```bash
-curl -X POST https://qimenseek.aicreditsapi.com/mcp \
+curl -X POST https://qimenseek.com/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"1.0"}}}'
