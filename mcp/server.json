@@ -7,12 +7,19 @@
     "url": "https://github.com/wyl743405571-cpu/qimen-dunjia-engine",
     "source": "github"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
+  "websiteUrl": "https://qimenseek.com/mcp.html",
+  "icons": [
+    {
+      "src": "https://qimenseek.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://qimenseek.aicreditsapi.com/mcp"
+      "url": "https://qimenseek.com/mcp"
     }
-  ],
-  "websiteUrl": "https://qimenseek.aicreditsapi.com/mcp.html"
+  ]
 }
