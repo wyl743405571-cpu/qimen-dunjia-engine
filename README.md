@@ -84,7 +84,7 @@ See [`examples/basic.js`](examples/basic.js) for a runnable demo that prints a f
 
 ## Scope
 
-**This package computes charts only.** Interpretation, judgment rules (用神/断法), and case libraries are *not* included — those are product-layer assets of [QiMenSeek](https://qimenseek.aicreditsapi.com/calculator.html).
+**This package computes charts only.** Interpretation, judgment rules (用神/断法), and case libraries are *not* included — those are product-layer assets of [QiMenSeek](https://qimenseek.com/calculator.html).
 
 The engine is流派-aware in one dimension: it implements the mainstream **hour-based rotating-plate** tradition (时家转盘). It does not compute flying-plate (飞盘) charts.
 
@@ -126,12 +126,12 @@ the script itself. The two libraries never mix: different books, different denom
 
 ## Live tools
 
-- Free online calculator: **https://qimenseek.aicreditsapi.com/calculator.html**
-- Today's chart + daily verse: **https://qimenseek.aicreditsapi.com/daily.html**
-- Published charting ruleset (口径公开): **https://qimenseek.aicreditsapi.com/ruleset.html**
-- Measured school divergence report: **https://qimenseek.aicreditsapi.com/divergence**
-- 8 real readings produced by this engine: **https://qimenseek.aicreditsapi.com/cases**
-- MCP endpoint (Claude/Cursor): **https://qimenseek.aicreditsapi.com/mcp** · docs: <https://qimenseek.aicreditsapi.com/mcp.html> · local stdio server: [mcp/README.md](mcp/README.md)
+- Free online calculator: **https://qimenseek.com/calculator.html**
+- Today's chart + daily verse: **https://qimenseek.com/daily.html**
+- Published charting ruleset (口径公开): **https://qimenseek.com/ruleset.html**
+- Measured school divergence report: **https://qimenseek.com/divergence**
+- 8 real readings produced by this engine: **https://qimenseek.com/cases**
+- MCP endpoint (Claude/Cursor): **https://qimenseek.com/mcp** · docs: <https://qimenseek.com/mcp.html> · local stdio server: [mcp/README.md](mcp/README.md)
 
 ## End-user guides & articles
 
